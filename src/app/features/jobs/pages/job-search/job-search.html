@@ -1,0 +1,58 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Browse Jobs</h1>
+    <a routerLink="/jobs/create" class="btn-primary">Post a Job</a>
+  </div>
+
+  <div class="filter-card">
+    <form [formGroup]="filterForm" (ngSubmit)="onSearch()" class="filter-form">
+      <div class="form-group">
+        <label for="category">Category</label>
+        <input id="category" type="text" formControlName="category" placeholder="e.g. Design, Development" />
+      </div>
+      <div class="form-group">
+        <label for="min_budget">Min Budget ($)</label>
+        <input id="min_budget" type="number" formControlName="min_budget" placeholder="0" min="0" />
+      </div>
+      <div class="filter-actions">
+        <button type="submit" class="btn-primary">Search</button>
+        <button type="button" class="btn-secondary" (click)="onClear()">Clear</button>
+      </div>
+    </form>
+  </div>
+
+  <app-error-alert [message]="errorMessage" />
+
+  @if (loading) {
+    <div class="jobs-grid skeleton-grid" aria-busy="true" aria-label="Loading jobs">
+      @for (i of skeletonItems; track i) {
+        <div class="job-card skeleton-card">
+          <div class="skeleton-line skeleton-category"></div>
+          <div class="skeleton-line skeleton-title"></div>
+          <div class="skeleton-line skeleton-desc"></div>
+          <div class="skeleton-line skeleton-budget"></div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (!loading && jobs.length === 0 && !errorMessage) {
+    <div class="empty-state">No jobs found. Be the first to post one!</div>
+  }
+
+  <div class="jobs-grid">
+    @for (job of jobs; track job.id) {
+      <a [routerLink]="['/jobs', job.id]" class="job-card">
+        <div class="job-header">
+          <span class="job-category">{{ job.category }}</span>
+          <span class="job-status status-{{ job.status }}">{{ job.status }}</span>
+        </div>
+        <h3 class="job-title">{{ job.title }}</h3>
+        <p class="job-description">{{ job.description | slice:0:150 }}{{ job.description.length > 150 ? '…' : '' }}</p>
+        <div class="job-footer">
+          <span class="job-budget">${{ job.budget }}</span>
+        </div>
+      </a>
+    }
+  </div>
+</div>

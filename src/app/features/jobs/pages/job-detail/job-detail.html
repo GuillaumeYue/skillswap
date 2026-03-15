@@ -1,0 +1,146 @@
+<div class="page-container">
+  <a routerLink="/jobs" class="back-link">← Back to Jobs</a>
+
+  @if (loading) {
+    <div class="loading">Loading job…</div>
+  }
+
+  <app-error-alert [message]="errorMessage" />
+
+  @if (job && !loading) {
+    <div class="job-detail-card">
+      <div class="job-detail-header">
+        <div>
+          <span class="job-category">{{ job.category }}</span>
+          <span class="job-status status-{{ job.status }}">{{ job.status }}</span>
+        </div>
+        <h1>{{ job.title }}</h1>
+        <div class="job-meta">
+          <span class="job-budget">${{ job.budget }}</span>
+          @if (job.owner) {
+            <span class="job-owner">Posted by <a [routerLink]="['/users', job.owner.username]">{{ job.owner.name }}</a></span>
+          }
+        </div>
+      </div>
+
+      <div class="job-description">
+        <h3>Description</h3>
+        <p>{{ job.description }}</p>
+      </div>
+
+      @if (job.freelancer) {
+        <div class="job-freelancer">
+          <strong>Assigned to:</strong>
+          <a [routerLink]="['/users', job.freelancer.username]">{{ job.freelancer.name }}</a>
+        </div>
+      }
+
+      <!-- Owner actions -->
+      @if (isOwner) {
+        <div class="section">
+          <h3>Proposals ({{ proposals.length }})</h3>
+          <app-error-alert [message]="proposalError" />
+
+          @if (proposals.length === 0) {
+            <p class="empty-state">No proposals yet.</p>
+          }
+          @for (proposal of proposals; track proposal.id) {
+            <div class="proposal-card">
+              <div class="proposal-header">
+                @if (proposal.freelancer) {
+                  <a [routerLink]="['/users', proposal.freelancer.username]" class="freelancer-link">
+                    {{ proposal.freelancer.name }} (@{{ proposal.freelancer.username }})
+                  </a>
+                }
+                <span class="proposal-price">${{ proposal.price }}</span>
+                <span class="proposal-status status-{{ proposal.status }}">{{ proposal.status }}</span>
+              </div>
+              <p class="proposal-cover">{{ proposal.cover_letter }}</p>
+              @if (job.status === 'open' && proposal.status === 'pending') {
+                <button class="btn-primary btn-sm" (click)="acceptProposal(proposal.id)">Accept</button>
+              }
+            </div>
+          }
+
+          @if (job.status === 'in_progress') {
+            <button class="btn-success" (click)="markComplete()">Mark as Complete</button>
+          }
+
+          @if (job.status === 'completed' && !reviewSubmitted) {
+            <button class="btn-primary" (click)="openReviewForm()">Leave Review</button>
+          }
+          @if (reviewSubmitted) {
+            <p class="success-msg">Review submitted!</p>
+          }
+        </div>
+      }
+
+      <!-- Freelancer / visitor actions -->
+      @if (!isOwner) {
+        <div class="section">
+          @if (job.status === 'open') {
+            <h3>Submit a Proposal</h3>
+            <app-error-alert [message]="proposalError" />
+            @if (proposalSuccessMessage) {
+              <div class="alert-success" role="alert">{{ proposalSuccessMessage }}</div>
+            }
+            <form [formGroup]="proposalForm" (ngSubmit)="submitProposal()" class="proposal-form">
+              <div class="form-group">
+                <label for="price">Your Price ($)</label>
+                <input id="price" type="number" formControlName="price" min="1" placeholder="100" />
+                @if (proposalForm.get('price')?.invalid && proposalForm.get('price')?.touched) {
+                  <span class="field-error">A valid price is required</span>
+                }
+              </div>
+              <div class="form-group">
+                <label for="cover_letter">Cover Letter <span class="optional">(optional)</span></label>
+                <textarea id="cover_letter" formControlName="cover_letter" rows="5" placeholder="Why are you the best fit for this job?"></textarea>
+              </div>
+              <button type="submit" class="btn-primary" [disabled]="proposalLoading">
+                {{ proposalLoading ? 'Submitting…' : 'Submit Proposal' }}
+              </button>
+            </form>
+          }
+
+          @if (job.status === 'in_progress' && isFreelancer) {
+            <button class="btn-success" (click)="markComplete()">Mark as Complete</button>
+          }
+
+          @if (job.status === 'completed' && isFreelancer && !reviewSubmitted) {
+            <button class="btn-primary" (click)="openReviewForm()">Leave Review</button>
+          }
+          @if (reviewSubmitted) {
+            <p class="success-msg">Review submitted!</p>
+          }
+        </div>
+      }
+
+      <!-- Review form -->
+      @if (showReviewForm) {
+        <div class="review-form-section section">
+          <h3>Leave a Review</h3>
+          <app-error-alert [message]="reviewError" />
+          <form [formGroup]="reviewForm" (ngSubmit)="submitReview()">
+            <div class="form-group">
+              <label for="rating">Rating (1–5)</label>
+              <input id="rating" type="number" formControlName="rating" min="1" max="5" placeholder="5" />
+              @if (reviewForm.get('rating')?.invalid && reviewForm.get('rating')?.touched) {
+                <span class="field-error">Rating must be between 1 and 5</span>
+              }
+            </div>
+            <div class="form-group">
+              <label for="comment">Comment <span class="optional">(optional)</span></label>
+              <textarea id="comment" formControlName="comment" rows="3"></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" [disabled]="reviewLoading">
+                {{ reviewLoading ? 'Submitting…' : 'Submit Review' }}
+              </button>
+              <button type="button" class="btn-secondary" (click)="showReviewForm = false">Cancel</button>
+            </div>
+          </form>
+        </div>
+      }
+    </div>
+  }
+</div>

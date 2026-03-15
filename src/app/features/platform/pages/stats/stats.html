@@ -1,0 +1,31 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Platform Statistics</h1>
+  </div>
+
+  <app-error-alert [message]="errorMessage" />
+
+  @if (loading) {
+    <div class="loading">Loading stats…</div>
+  }
+
+  @if (stats && !loading) {
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">{{ stats.total_users | number }}</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💼</div>
+        <div class="stat-value">{{ stats.active_jobs | number }}</div>
+        <div class="stat-label">Active Jobs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-value">{{ stats.total_value_moved | currency }}</div>
+        <div class="stat-label">Total Value Moved</div>
+      </div>
+    </div>
+  }
+</div>

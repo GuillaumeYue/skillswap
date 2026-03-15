@@ -1,0 +1,21 @@
+@if (isLoggedIn()) {
+  <nav class="navbar">
+    <a class="navbar-brand" routerLink="/jobs">SkillSwap</a>
+    <div class="navbar-links">
+      <a routerLink="/jobs" routerLinkActive="active">Jobs</a>
+      <a routerLink="/jobs/create" routerLinkActive="active">Post Job</a>
+      <a routerLink="/jobs/my-postings" routerLinkActive="active">My Postings</a>
+      <a routerLink="/proposals/my-bids" routerLinkActive="active">My Bids</a>
+      <a routerLink="/profile" routerLinkActive="active">My Profile</a>
+      <a routerLink="/stats" routerLinkActive="active">Stats</a>
+    </div>
+    <div class="navbar-user">
+      @if (currentUser$ | async; as user) {
+        <span class="user-info">{{ user.name }} (&#64;{{ user.username }})</span>
+        <button class="btn-logout" (click)="logout()">Logout</button>
+      } @else {
+        <span class="user-info text-muted">Loading…</span>
+      }
+    </div>
+  </nav>
+}

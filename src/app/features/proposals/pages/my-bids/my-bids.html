@@ -1,0 +1,41 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>My Bids</h1>
+  </div>
+
+  <app-error-alert [message]="errorMessage" />
+
+  @if (loading) {
+    <div class="loading">Loading…</div>
+  }
+
+  @if (!loading && proposals.length === 0 && !errorMessage) {
+    <div class="empty-state">You haven't submitted any proposals yet.</div>
+  }
+
+  <div class="proposals-list">
+    @for (proposal of proposals; track proposal.id) {
+      <div class="proposal-row">
+        <div class="proposal-header">
+          @if (proposal.job) {
+            <a [routerLink]="['/jobs', proposal.job_id]" class="proposal-job-title">
+              {{ proposal.job.title }}
+            </a>
+          } @else {
+            <a [routerLink]="['/jobs', proposal.job_id]" class="proposal-job-title">
+              View Job
+            </a>
+          }
+          <span class="proposal-status status-{{ proposal.status }}">{{ proposal.status }}</span>
+        </div>
+        <div class="proposal-body">
+          <span class="proposal-price">${{ proposal.price }}</span>
+          <p class="proposal-cover">{{ proposal.cover_letter }}</p>
+        </div>
+        @if (proposal.status === 'pending') {
+          <button class="btn-danger btn-sm" (click)="withdraw(proposal.id)">Withdraw</button>
+        }
+      </div>
+    }
+  </div>
+</div>

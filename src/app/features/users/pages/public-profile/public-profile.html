@@ -1,0 +1,70 @@
+<div class="page-container">
+  <a routerLink="/jobs" class="back-link">← Back to Jobs</a>
+
+  <app-error-alert [message]="errorMessage" />
+
+  @if (loading) {
+    <div class="loading">Loading…</div>
+  }
+
+  @if (user && !loading) {
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="profile-avatar">{{ user.name[0] }}</div>
+        <div>
+          <h2>{{ user.name }}</h2>
+          <span class="profile-username">@{{ user.username }}</span>
+        </div>
+      </div>
+
+      @if (user.bio) {
+        <p class="profile-bio">{{ user.bio }}</p>
+      }
+
+      <div class="profile-stats">
+        <div class="stat">
+          <span class="stat-value">{{ user.rating_avg | number:'1.1-1' }}</span>
+          <span class="stat-label">Rating</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">{{ user.completed_jobs }}</span>
+          <span class="stat-label">Completed Jobs</span>
+        </div>
+      </div>
+
+      @if (user.skills && user.skills.length > 0) {
+        <div class="profile-skills">
+          <h3>Skills</h3>
+          <div class="skills-tags">
+            @for (skill of user.skills; track skill) {
+              <span class="skill-tag">{{ skill }}</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (reviews.length > 0) {
+      <div class="reviews-section">
+        <h3>Reviews</h3>
+        @for (review of reviews; track review.id) {
+          <div class="review-card">
+            <div class="review-header">
+              <div class="review-stars">
+                @for (star of [1,2,3,4,5]; track star) {
+                  <span [class.filled]="star <= review.rating">★</span>
+                }
+              </div>
+              @if (review.reviewer) {
+                <span class="review-author">by {{ review.reviewer.name }}</span>
+              }
+            </div>
+            @if (review.comment) {
+              <p class="review-comment">{{ review.comment }}</p>
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

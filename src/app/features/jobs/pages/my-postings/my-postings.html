@@ -1,0 +1,35 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>My Postings</h1>
+    <a routerLink="/jobs/create" class="btn-primary">Post New Job</a>
+  </div>
+
+  <app-error-alert [message]="errorMessage" />
+
+  @if (loading) {
+    <div class="jobs-list skeleton-list" aria-busy="true" aria-label="Loading postings">
+      @for (i of skeletonItems; track i) {
+        <div class="skeleton-row job-row"></div>
+      }
+    </div>
+  }
+
+  @if (!loading && jobs.length === 0 && !errorMessage) {
+    <div class="empty-state">You haven't posted any jobs yet.</div>
+  }
+
+  <div class="jobs-list">
+    @for (job of jobs; track job.id) {
+      <a [routerLink]="['/jobs', job.id]" class="job-row">
+        <div class="job-row-info">
+          <span class="job-title">{{ job.title }}</span>
+          <span class="job-category">{{ job.category }}</span>
+        </div>
+        <div class="job-row-meta">
+          <span class="job-budget">${{ job.budget }}</span>
+          <span class="job-status status-{{ job.status }}">{{ job.status }}</span>
+        </div>
+      </a>
+    }
+  </div>
+</div>
